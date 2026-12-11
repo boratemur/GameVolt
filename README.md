@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚡ GameVolt
+<h1><img src="src/assets/logo.svg" alt="GameVolt logo" height="56" align="absmiddle"> GameVolt</h1>
 
 **Windows için oyun odaklı performans asistanı · A gaming-focused performance assistant for Windows**
 
