@@ -64,13 +64,13 @@ SysMain (Superfetch) · Windows Search · Telemetri (DiagTrack) · Xbox servisle
 ![Sistem Sağlığı](docs/screenshots/health-tr.png)
 
 ### 🎨 Tema, dil ve diğer
-- 4 tema: Liquid, Cyberpunk, retro CRT terminal (monokrom), Volt Cyber
+- 4 tema: Liquid, Cybercity, retro CRT terminal (monokrom), Volt Cyber
 - Türkçe / İngilizce arayüz
 - Windows ile birlikte başlatma, kapatınca sistem tepsisine küçülme
 - Sistem tepsisi menüsünden hızlı mod değişimi
 - RAM önbelleğini (standby listesi) tek tıkla temizleme
 
-![Cyberpunk teması](docs/screenshots/theme-cyberpunk-tr.png)
+![Cybercity teması](docs/screenshots/theme-cyberpunk-tr.png)
 
 ## Kurulum
 
@@ -169,13 +169,13 @@ SysMain (Superfetch) · Windows Search · Telemetry (DiagTrack) · Xbox services
 ![System Health](docs/screenshots/health-en.png)
 
 ### 🎨 Theme, language and more
-- 4 themes: Liquid, Cyberpunk, retro CRT terminal (monochrome), Volt Cyber
+- 4 themes: Liquid, Cybercity, retro CRT terminal (monochrome), Volt Cyber
 - Turkish / English interface
 - Start with Windows, minimize to the system tray on close
 - Quick mode switching from the tray menu
 - One-click RAM cache (standby list) cleanup
 
-![Cyberpunk theme](docs/screenshots/theme-cyberpunk-en.png)
+![Cybercity theme](docs/screenshots/theme-cyberpunk-en.png)
 
 ## Installation
 

@@ -19,7 +19,7 @@
   --radius-md: 16px;
   --radius-sm: 10px;
 
-  /* Pencere çerçevesinin köşe yarıçapı: seçili Tasarım Dili'nden (Cyberpunk'ın
+  /* Pencere çerçevesinin köşe yarıçapı: seçili Tasarım Dili'nden (Cybercity'nin
      sivri --radius-* değerleri dahil) BAĞIMSIZ, sabit bir değer. Windows 11
      tüm pencerelerde köşeleri yuvarlatır; decorations:false ile OS bunu artık
      çizmediğinden, tutarlı görünmesi için burada elle eşleniyor. */
@@ -56,7 +56,7 @@ select option {
 }
 
 /* Üzerine gelinen/seçili eleman, aktif temanın accent rengini alır
-   (Liquid'de mavi, Cyberpunk'ta sarı, Retro Terminal'de yeşil). Not: Chromium'un
+   (Liquid'de mavi, Cybercity'de sarı, Retro Terminal'de yeşil). Not: Chromium'un
    native select popup'ında hover/focus vurgusu OS tarafından çizildiğinden
    bu kural bazı sürümlerde etkisiz kalabilir — garanti değildir. */
 select option:hover,
@@ -194,7 +194,6 @@ body[data-theme="liquid"] .titlebar::before {
 body[data-theme="liquid"] .muted,
 body[data-theme="liquid"] .mode-desc,
 body[data-theme="liquid"] .gauge-sub,
-body[data-theme="liquid"] .device-sub,
 body[data-theme="liquid"] .lang-desc {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
@@ -235,7 +234,7 @@ body[data-theme="liquid"] .nav-item:active {
   transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* 2) Cyberpunk — keskin köşeler, neon sarı/cyan, yüksek kontrast --------- */
+/* 2) Cybercity — keskin köşeler, neon sarı/cyan, yüksek kontrast --------- */
 body[data-theme="cyberpunk"] {
   --bg-0: #050505;
   --bg-1: #0c0c14;
@@ -1259,28 +1258,6 @@ body.is-laptop .mode-btn-laptop {
 /* Games                                                                    */
 /* ---------------------------------------------------------------------- */
 
-.chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.chip {
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  clip-path: var(--shape-clip-sm);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--hairline);
-  font-size: 12px;
-  color: var(--text-0);
-}
-
-.chip-live {
-  border-color: var(--accent);
-  color: var(--accent-2);
-  box-shadow: 0 0 12px var(--accent-glow);
-}
-
 .installed-games-list {
   display: flex;
   flex-direction: column;
@@ -1546,31 +1523,6 @@ body.is-laptop .mode-btn-laptop {
   transform: translateY(-1px);
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #05060d;
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-primary::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 -100%;
-  width: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-  transition: left 0.6s ease;
-}
-
-.btn-primary:hover::before {
-  left: 100%;
-}
-
-.btn-lg {
-  padding: 14px 28px;
-  font-size: 15px;
-}
-
 .btn-ghost {
   background: transparent;
   border: 1px solid var(--hairline);
@@ -1725,23 +1677,6 @@ body.is-laptop .mode-btn-laptop {
 }
 
 
-.onboarding-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 0;
-  margin: 16px 0 20px;
-  list-style: none;
-}
-
-.onboarding-steps li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 14px;
-  color: var(--text-0);
-}
-
 .device-options {
   display: inline-grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1878,26 +1813,6 @@ body[data-theme="liquid"] .device-option::before {
 
 .device-title {
   font-weight: 600;
-}
-
-.device-sub {
-  font-size: 12px;
-  color: var(--text-1);
-}
-
-.step-num {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 12px;
-  border: 1px solid var(--accent);
-  flex-shrink: 0;
 }
 
 /* ---------------------------------------------------------------------- */
