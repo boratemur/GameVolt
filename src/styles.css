@@ -1,0 +1,1983 @@
+/* ---------------------------------------------------------------------- */
+/* Base tokens (tema-bağımsız: ortak yerleşim, boşluk, tipografi yedeği)   */
+/* ---------------------------------------------------------------------- */
+
+:root {
+  /* Üç tasarım dilinin de koyu zemin kullanması nedeniyle, <select> açılır
+     listesi, kaydırma çubuğu gibi tarayıcı-doğal bileşenlerin de koyu
+     temaya göre çizilmesini sağlar — aksi halde açılır liste açık renkli
+     doğal arayüzü kullanır ve koyu temanın açık metniyle okunmaz olur. */
+  color-scheme: dark;
+
+  --font-mono: "Consolas", "Cascadia Mono", "Courier New", monospace;
+  --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  /* Aşağıdaki radius, panel, shape ve hairline değerlerinin tümü her
+     Tasarım Dili (body[data-theme]) bloğunda yeniden tanımlanır; buradaki
+     değerler yalnızca JS çalışmadan önceki ilk boyama için yedektir. */
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
+
+  /* Pencere çerçevesinin köşe yarıçapı: seçili Tasarım Dili'nden (Cyberpunk'ın
+     sivri --radius-* değerleri dahil) BAĞIMSIZ, sabit bir değer. Windows 11
+     tüm pencerelerde köşeleri yuvarlatır; decorations:false ile OS bunu artık
+     çizmediğinden, tutarlı görünmesi için burada elle eşleniyor. */
+  --window-radius: 8px;
+  --panel-bg: rgba(255, 255, 255, 0.05);
+  --panel-border: 1px solid rgba(255, 255, 255, 0.18);
+  --panel-blur: blur(20px) saturate(160%);
+  --panel-shadow: 0 16px 40px rgba(0, 0, 0, 0.37);
+  --shape-clip: none;
+  --shape-clip-sm: none;
+  --hairline: rgba(255, 255, 255, 0.18);
+  --heading-transform: none;
+  --heading-tracking: normal;
+}
+
+/* Temaya duyarlı <select> kutusu: aktif tasarım dilinin panel rengini/
+   kenarlığını kullanır, sabit koyu renklere bağlı kalmaz. */
+select {
+  background-color: var(--panel-bg, rgba(15, 23, 42, 0.8)) !important;
+  color: var(--text-0, #ffffff) !important;
+  border: var(--panel-border, 1px solid rgba(255, 255, 255, 0.15)) !important;
+  border-radius: var(--radius-md, 8px);
+  padding: 8px 12px;
+  cursor: pointer;
+  font-family: var(--font-ui, sans-serif);
+}
+
+/* Temaya duyarlı açılır liste elemanları (option) — native popup, temanın
+   koyu zemin rengini (--bg-1) kullanır. */
+select option {
+  background-color: var(--bg-1, #0f172a) !important;
+  color: var(--text-0, #ffffff) !important;
+  padding: 10px !important;
+}
+
+/* Üzerine gelinen/seçili eleman, aktif temanın accent rengini alır
+   (Liquid'de mavi, Cyberpunk'ta sarı, Retro Terminal'de yeşil). Not: Chromium'un
+   native select popup'ında hover/focus vurgusu OS tarafından çizildiğinden
+   bu kural bazı sürümlerde etkisiz kalabilir — garanti değildir. */
+select option:hover,
+select option:focus,
+select option:checked {
+  background-color: var(--accent, #0284c7) !important;
+  color: #04101a !important;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Tasarım Dilleri (Design Engine) — body[data-theme] her biri kökten     */
+/* farklı bir görsel kimlik tanımlar: renk, şekil, blur ve yazı tipi.     */
+/* ---------------------------------------------------------------------- */
+
+/* 1) Liquid Glass Değişkenleri */
+body[data-theme="liquid"] {
+  --bg-0: #06080f;
+  --bg-1: #0c1424;
+  --accent: #0080ff;
+  --accent-2: #64d2ff;
+  --accent-glow: rgba(10, 132, 255, 0.45);
+  --accent-soft: rgba(10, 132, 255, 0.16);
+  --text-0: #f5f8ff;
+  --text-1: #9099ab;
+  --success: #30d158;
+  --warning: #ffd60a;
+  --danger: #ff453a;
+
+  --hairline: rgba(255, 255, 255, 0.16);
+  --radius-lg: 32px;
+  --radius-md: 22px;
+  --radius-sm: 16px;
+
+  /* Beyaz yerine KOYU tint: gerçek iOS/Acrylic malzemeleri camı sadece
+     hafif beyazla değil, koyu bir tonla da karartır — aksi halde canlı/
+     parlak arka plan üzerindeki gri metinler okunmaz hale gelir ve kart
+     arka planla aynı renge karışıp "cam" değil "arka planın devamı" gibi
+     görünür. Koyu tint hem okunabilirliği garanti eder hem de kartı arka
+     plandan görsel olarak ayırır. */
+  --panel-bg: rgba(44, 44, 44, 0.151);
+  --panel-border: 1px solid rgba(255, 255, 255, 0.12);
+  --panel-blur: blur(22px) saturate(160%);
+  --panel-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 
+                  inset 0 1px 0 rgba(255, 255, 255, 0.4),
+                  inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+
+  --shape-clip: none;
+  --shape-clip-sm: none;
+  --heading-transform: none;
+  --heading-tracking: -0.01em;
+  --font-ui: "Segoe UI Variable Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* 2) Arka plan — pembe/mor karışan sabit gradyan kaldırıldı, artık ayrı bir
+   liquid arka planı TANIMLANMIYOR: sayfanın genelindeki tema-duyarlı `body`
+   kuralı (aşağıda, --accent-soft/--accent-glow/--bg-0/--bg-1 kullanan
+   radial-gradient) devreye giriyor. Bu değişkenlerin hepsi liquid'de tek
+   renk ailesinden (Apple sistem mavisi), yani arka plan artık pembe
+   içermeden sade/tutarlı bir mavi-lacivert geçişi oluyor.
+
+   Doku/ışık filtresi `body`'nin KENDİSİNE değil, ayrı bir `::before`
+   katmanına uygulanıyor: `filter` doğrudan body'ye konsaydı içindeki HER
+   ŞEYİ (başlıklar, sidebar menüsü, butonlar) tek bir bitmap gibi çarpıtıp
+   okunmaz hale getirirdi. `::before` `position:fixed` olduğu için konumu
+   vieport'a göre sabitlenir (bir üst elemana `position` vermek gerekmez)
+   ve `z-index:-1` ile gerçek içeriğin arkasında kalır. */
+body[data-theme="liquid"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.05);
+  filter: url(#advanced-texture);
+}
+
+/* 3) Aktif Durumlar ve Efektler */
+body[data-theme="liquid"] h1,
+body[data-theme="liquid"] h2,
+body[data-theme="liquid"] h3 {
+  text-shadow: none;
+}
+
+/* Kartların kendisi: saydam zemin + arkasını bulanıklaştıran backdrop-filter
+   + üstten/soldan vuran gerçekçi cam ışığı sınırı (gerçek camda ışık her
+   kenardan eşit yansımaz). feSpecularLighting dokusu (`::before`, aşağıda)
+   BİLEREK bu elemanın üzerine değil, ayrı bir katmana konuyor: `filter`
+   doğrudan `.glass-card`'a uygulansaydı kartın İÇİNDEKİ başlıkları,
+   sayıları ve grafikleri de tek bir bitmap gibi çarpıtıp okunmaz hale
+   getirirdi. `::before` içeriğin arkasında durduğu için doku yalnızca
+   "cam yüzeyi" gibi görünür, gerçek metin/butonlar üstte net kalır. */
+body[data-theme="liquid"] .glass-card {
+  position: relative;
+  overflow: hidden;
+  background: rgba(11, 15, 25, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(60px) saturate(160%);
+  -webkit-backdrop-filter: blur(60px) saturate(160%);
+}
+
+body[data-theme="liquid"] .glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.05);
+  filter: url(#advanced-texture);
+}
+
+/* Sidebar ve titlebar da birer cam yüzey — aynı kristal doku katmanı onlara
+   da uygulanıyor, yine gerçek içeriğin (menü yazıları, logo) ARKASINDA bir
+   ::before olarak, doğrudan üzerlerine değil. */
+body[data-theme="liquid"] .sidebar,
+body[data-theme="liquid"] .titlebar {
+  position: relative;
+  overflow: hidden;
+}
+
+body[data-theme="liquid"] .sidebar::before,
+body[data-theme="liquid"] .titlebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.05);
+  filter: url(#advanced-texture);
+}
+
+/* Arka plan ne kadar canlı/parlak olursa olsun ikincil metinlerin okunur
+   kalmasını garanti eden koyu metin gölgesi (bkz. ekran görüntüsündeki
+   "Henüz etkinlik yok" gibi neredeyse görünmez hâle gelen yazılar). */
+body[data-theme="liquid"] .muted,
+body[data-theme="liquid"] .mode-desc,
+body[data-theme="liquid"] .gauge-sub,
+body[data-theme="liquid"] .device-sub,
+body[data-theme="liquid"] .lang-desc {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+body[data-theme="liquid"] .mode-btn.active,
+body[data-theme="liquid"] .design-lang-option.active {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--accent), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* Liquid Glass'ta seçili cihaz kartı, temanın kendi iç-glow diline uygun
+   şekilde (dış neon halka değil, iç highlight) nefes alarak parlar. */
+@keyframes device-active-pulse-liquid {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 1.5px var(--accent), inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 15px var(--accent-glow);
+  }
+  50% {
+    box-shadow: inset 0 0 0 1.5px var(--accent), inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 28px var(--accent-glow);
+  }
+}
+
+body[data-theme="liquid"] .device-option.active {
+  background: var(--accent-soft);
+  animation: device-active-pulse-liquid 3.2s ease-in-out infinite;
+}
+
+body[data-theme="liquid"] .nav-item.active {
+  box-shadow: inset 0 0 0 1px var(--accent-soft), 0 4px 14px rgba(10, 132, 255, 0.25);
+}
+
+body[data-theme="liquid"] .mode-btn:active,
+body[data-theme="liquid"] .device-option:active,
+body[data-theme="liquid"] .design-lang-option:active,
+body[data-theme="liquid"] .btn:active,
+body[data-theme="liquid"] .nav-item:active {
+  transform: scale(0.96);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 2) Cyberpunk — keskin köşeler, neon sarı/cyan, yüksek kontrast --------- */
+body[data-theme="cyberpunk"] {
+  --bg-0: #050505;
+  --bg-1: #0c0c14;
+  --accent: #f4ff2b;
+  --accent-2: #00fff2;
+  --accent-glow: rgba(244, 255, 43, 0.5);
+  --accent-soft: rgba(244, 255, 43, 0.14);
+  --text-0: #f2fbff;
+  --text-1: #8a93a8;
+  --success: #2bff8f;
+  --warning: #f4ff2b;
+  --danger: #ff2b6f;
+
+  --hairline: rgba(244, 255, 43, 0.35);
+  --radius-lg: 0px;
+  --radius-md: 0px;
+  --radius-sm: 0px;
+  --panel-bg: rgba(8, 10, 16, 0.82);
+  --panel-border: 2px solid var(--accent);
+  --panel-blur: blur(3px);
+  --panel-shadow: 4px 4px 0 rgba(0, 0, 0, 0.7), 0 0 18px var(--accent-glow);
+  --shape-clip: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  --shape-clip-sm: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  --heading-transform: uppercase;
+  --heading-tracking: 1.5px;
+  --font-ui: "Consolas", "Cascadia Mono", "Courier New", monospace;
+}
+
+/* 3) Retro Terminal — retro CRT, monokrom terminal ------------------------- */
+body[data-theme="pipboy"] {
+  --bg-0: #030a03;
+  --bg-1: #071807;
+  --accent: #4dff6a;
+  --accent-2: #9fff9f;
+  --accent-glow: rgba(77, 255, 106, 0.5);
+  --accent-soft: rgba(77, 255, 106, 0.14);
+  --text-0: #b6ffb6;
+  --text-1: #4f8f4f;
+  --success: #4dff6a;
+  --warning: #d4ff4d;
+  --danger: #ff6a4d;
+
+  --hairline: rgba(77, 255, 106, 0.4);
+  --radius-lg: 4px;
+  --radius-md: 3px;
+  --radius-sm: 2px;
+  --panel-bg: rgba(4, 14, 4, 0.88);
+  --panel-border: 1px solid var(--accent);
+  --panel-blur: none;
+  --panel-shadow: 0 0 6px var(--accent-glow), inset 0 0 24px rgba(0, 0, 0, 0.6);
+  --shape-clip: none;
+  --shape-clip-sm: none;
+  --heading-transform: uppercase;
+  --heading-tracking: 2px;
+  --font-ui: "Consolas", "Cascadia Mono", "Courier New", monospace;
+}
+
+/* 4) Volt-Cyber (Özel) — GameVolt'un kendi imzası: Liquid'in tersine baskın
+   renk safir değil ALTIN (Volty'nin rengi); safir yalnızca ikincil vurgu.
+   Kendi malzeme kimliği için üçü de diğer temalarda bulunmayan üç öge
+   eklendi: kart üst kenarında sürekli akan bir "akım" çizgisi, ince bir
+   devre-izi dokusu, ve Liquid'den daha az blur + daha yüksek glow (sakin
+   cam değil, enerjik metal hissi). */
+body[data-theme="volt-cyber"] {
+  --bg-0: #060913;
+  --bg-1: #0d1322;
+  --accent: #fbbf24;
+  --accent-2: #38bdf8;
+  --accent-glow: rgba(251, 191, 36, 0.5);
+  --accent-soft: rgba(251, 191, 36, 0.14);
+  --text-0: #f8fafc;
+  --text-1: #94a3b8;
+  --success: #30d158;
+  --warning: #fbbf24;
+  --danger: #ff453a;
+
+  --hairline: rgba(251, 191, 36, 0.25);
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
+  --panel-bg: rgba(13, 19, 34, 0.78);
+  --panel-border: 1px solid rgba(251, 191, 36, 0.3);
+  --panel-blur: blur(16px) saturate(170%);
+  --panel-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.8), 0 0 22px rgba(251, 191, 36, 0.18);
+  --shape-clip: none;
+  --shape-clip-sm: none;
+  --heading-transform: none;
+  --heading-tracking: 0.1px;
+  --font-ui: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+/* Devre-izi dokusu: gerçek içeriğin ARKASINDA bir ::before katmanı (Liquid'in
+   specular cam dokusuyla aynı yapısal yaklaşım — metin/butonlar hep net
+   kalır — ama tamamen farklı bir görsel: yumuşak ışık lekeleri değil, ince
+   çapraz çizgi ızgarası). */
+body[data-theme="volt-cyber"] .glass-card,
+body[data-theme="volt-cyber"] .sidebar,
+body[data-theme="volt-cyber"] .titlebar {
+  position: relative;
+  overflow: hidden;
+}
+
+body[data-theme="volt-cyber"] .glass-card::before,
+body[data-theme="volt-cyber"] .sidebar::before,
+body[data-theme="volt-cyber"] .titlebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.6;
+  background-image: repeating-linear-gradient(45deg, rgba(251, 191, 36, 0.05) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(-45deg, rgba(56, 189, 248, 0.04) 0 1px, transparent 1px 28px);
+}
+
+/* İmza hareketi: kartın üst kenarında sürekli akan altın bir "akım" — diğer
+   temalarda parlama sadece hover/aktif durumda belirirken, Volt-Cyber
+   varsayılan halde de hafifçe canlı görünür. */
+body[data-theme="volt-cyber"] .glass-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -35%;
+  width: 35%;
+  height: 2px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  filter: drop-shadow(0 0 6px var(--accent-glow));
+  animation: volt-current-sweep 5s linear infinite;
+}
+
+@keyframes volt-current-sweep {
+  0% {
+    left: -35%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Reset + shell                                                           */
+/* ---------------------------------------------------------------------- */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+/* Pencere artık transparent:true olduğundan, body'nin yuvarlatılmış köşe
+   sınırının DIŞINDA kalan pikseller boyanmadan bırakılmalı ki masaüstü
+   şeffaf görünsün; html'in tarayıcı varsayılanı (opak beyaz) bunu engeller. */
+html {
+  background: transparent;
+}
+
+body {
+  margin: 0;
+  color: var(--text-0);
+  font-family: var(--font-ui);
+  /* Çok duraklı, simetrik gradyan yerine tek bir köşeden hafifçe sızan
+     yumuşak ışıltı + sade koyu taban — daha sakin, daha az "işlenmiş"
+     görünen bir arka plan. */
+  background: radial-gradient(ellipse 90% 70% at 15% -10%, var(--accent-soft), transparent 60%),
+    linear-gradient(160deg, var(--bg-1), var(--bg-0) 70%);
+  background-attachment: fixed;
+  overflow: hidden;
+  user-select: none;
+  transition: background 0.4s ease, color 0.4s ease;
+  /* Win11 pencere köşeleriyle tutarlı yuvarlatma; maksimize durumunda
+     kare köşeye döner (bkz. body.is-maximized, main.ts sync ediyor). */
+  border-radius: var(--window-radius);
+}
+
+body.is-maximized {
+  border-radius: 0;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 4px;
+  color: var(--text-0);
+  text-shadow: 0 0 8px var(--accent-glow);
+  text-transform: var(--heading-transform);
+  letter-spacing: var(--heading-tracking);
+}
+
+p {
+  color: var(--text-0);
+}
+
+.muted {
+  color: var(--text-1);
+  font-size: 13px;
+  margin: 4px 0 0;
+}
+
+.made-by {
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* CRT retro overlay (Retro Terminal'de varsayılan açık, diğer temalarda Ayarlar'dan
+   isteğe bağlı olarak açılabilir) ---------------------------------------- */
+
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.28) 0px,
+    rgba(0, 0, 0, 0.28) 1px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0) 3px
+  );
+  mix-blend-mode: multiply;
+}
+
+.crt-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 140% 95% at center, rgba(0, 0, 0, 0) 65%, rgba(0, 0, 0, 0.4) 100%);
+}
+
+.crt-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--accent-glow), transparent 6%),
+    linear-gradient(
+      to bottom,
+      transparent,
+      rgba(255, 255, 255, 0.04) 46%,
+      rgba(255, 255, 255, 0.1) 50%,
+      rgba(255, 255, 255, 0.04) 54%,
+      transparent
+    );
+  background-size: 100% 100%, 100% 240%;
+  background-position: 0 0, 0 -140%;
+  opacity: 0.16;
+  mix-blend-mode: screen;
+}
+
+body.crt-on .crt-overlay {
+  opacity: 1;
+  animation: crt-flicker 6s infinite;
+}
+
+body.crt-on .crt-overlay::after {
+  animation: crt-scan-beam 7s linear infinite;
+}
+
+@keyframes crt-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0.86;
+  }
+  94% {
+    opacity: 1;
+  }
+}
+
+@keyframes crt-scan-beam {
+  0% {
+    background-position: 0 0, 0 -140%;
+  }
+  100% {
+    background-position: 0 0, 0 140%;
+  }
+}
+
+/* Panel (glass/terminal/tech kart) --------------------------------------- */
+
+.glass-card {
+  background: var(--panel-bg);
+  border: var(--panel-border);
+  border-radius: var(--radius-lg);
+  clip-path: var(--shape-clip);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  box-shadow: var(--panel-shadow);
+  padding: 20px;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Titlebar                                                                */
+/* ---------------------------------------------------------------------- */
+
+.titlebar {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0));
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  border-bottom: 1px solid var(--hairline);
+  position: relative;
+  z-index: 10;
+}
+
+.titlebar-brand {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  font-size: 13px;
+}
+
+.brand-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.brand-logo {
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 0 8px var(--accent-glow));
+  transition: transform 0.3s ease;
+}
+
+.brand-logo:hover {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+.brand-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  background: linear-gradient(90deg, #ffffff, var(--accent));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.titlebar-controls {
+  display: flex;
+  gap: 2px;
+}
+
+.win-btn {
+  width: 34px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--text-1);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s ease;
+}
+
+.win-btn svg {
+  width: 10px;
+  height: 10px;
+}
+
+.win-btn.is-maximized svg rect {
+  transform: scale(0.82);
+  transform-origin: center;
+}
+
+.win-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-0);
+}
+
+.win-btn-close:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Layout                                                                  */
+/* ---------------------------------------------------------------------- */
+
+.app-shell {
+  display: flex;
+  height: calc(100vh - 40px);
+}
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 12px;
+  background: var(--panel-bg);
+  border-right: 1px solid var(--hairline);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  overflow: hidden;
+  opacity: 1;
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), padding 0.35s ease, opacity 0.25s ease,
+    border-color 0.35s ease;
+}
+
+/* Onboarding sekmesi: sidebar yumuşakça daralıp kaybolur, içerik alanı
+   tam pencereye göre ortalanır ve karşılama kartı belirgin bir giriş
+   animasyonuyla belirir. */
+.app-shell.onboarding-mode .sidebar {
+  width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+  border-right-color: transparent;
+}
+
+.app-shell.onboarding-mode .content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  perspective: 1200px;
+}
+
+/* Karşılama kartı, onboarding-card'ın boyutundan bağımsız olarak ekranın
+   gerçek merkezine sabitlenir; yukarıdan düşerek gelir ve düşüşün
+   sonunda yere değmiş gibi hafifçe seker, sonra yerleşir — tek,
+   kesintisiz bir animasyon. Geri kalan tüm animasyonlar bu bitene kadar
+   başlamaz. */
+@keyframes welcomeCardDrop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translateY(-40px);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translateY(0);
+  }
+  85% {
+    transform: translate(-50%, -50%) translateY(-6px);
+  }
+  100% {
+    transform: translate(-50%, -50%) translateY(0);
+  }
+}
+
+.app-shell.onboarding-mode .onboarding-welcome-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  opacity: 0;
+  animation: welcomeCardDrop 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Ana kart (cihaz/dil seçimi + buton): "Gamer/Cyber Glass" hissiyle,
+   hafif bir 3D hologram dönüşüyle materyalize olur — karşılama kartının
+   düşüşü+sekmesi (0.75s) bittikten sonra başlar. */
+@keyframes hyperCardIn {
+  0% {
+    opacity: 0;
+    transform: translateY(36px) scale(0.92) rotateX(10deg);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0deg);
+    filter: blur(0px);
+  }
+}
+
+.app-shell.onboarding-mode .onboarding-card {
+  opacity: 0;
+  transform-style: preserve-3d;
+  animation: hyperCardIn 1.15s cubic-bezier(0.16, 1, 0.3, 1) 1.1s forwards;
+}
+
+/* Kart içi öğeler dörtlü grup halinde, kademeli gecikmelerle süzülerek
+   belirir: Başlık -> Cihaz Seçimi -> Dil Seçimi -> Buton (gecikmeler de
+   karşılama kartının düşüş süresi kadar ötelendi). Bu dört durak, main.ts'teki
+   4 "öge vurgusu" sesiyle senkron kalsın diye tam 0.2s arayla dizilir. */
+@keyframes onboarding-card-child-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.app-shell.onboarding-mode .onboarding-card > * {
+  opacity: 0;
+  animation: onboarding-card-child-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.app-shell.onboarding-mode .onboarding-card > *:nth-child(1) {
+  animation-delay: 1.35s; /* Başlık */
+}
+
+.app-shell.onboarding-mode .onboarding-card > *:nth-child(2) {
+  animation-delay: 1.55s; /* Cihaz Seçimi */
+}
+
+.app-shell.onboarding-mode .onboarding-card > *:nth-child(3),
+.app-shell.onboarding-mode .onboarding-card > *:nth-child(4) {
+  animation-delay: 1.75s; /* Dil Seçimi (başlık + kutular birlikte) */
+}
+
+.app-shell.onboarding-mode .onboarding-card > *:nth-child(5) {
+  animation-delay: 1.95s; /* Buton */
+}
+
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-1);
+  font-size: 14px;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.15s ease;
+}
+
+.nav-icon {
+  font-size: 15px;
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-0);
+}
+
+.nav-item.active {
+  background: var(--accent-soft);
+  color: var(--text-0);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* Onboarding tamamlandıktan sonra "Başlangıç" sekmesi sadece ikon olarak
+   daralır; üzerine gelince yumuşakça genişleyip yazı tekrar belirir. */
+.nav-item.collapsed {
+  width: 44px;
+  padding: 10px 13px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: width 0.3s ease-in-out, padding 0.3s ease-in-out, background 0.15s ease;
+}
+
+.nav-item.collapsed:hover {
+  width: 100%;
+}
+
+.nav-item.collapsed .nav-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.3s ease-in-out, opacity 0.25s ease;
+}
+
+.nav-item.collapsed:hover .nav-label {
+  max-width: 140px;
+  opacity: 1;
+}
+
+.sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mini-stat {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-1);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--hairline);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.mini-stat b {
+  color: var(--accent-2);
+  font-family: var(--font-mono);
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 28px 40px;
+}
+
+.content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.content::-webkit-scrollbar-thumb {
+  background: var(--hairline);
+  border-radius: 4px;
+}
+
+.tab-panel {
+  display: none;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tab-panel.active {
+  display: flex;
+  animation: fade-in 0.25s ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+[data-panel="overview"] .panel-header {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.panel-header h2 {
+  font-size: 20px;
+}
+
+.active-scheme {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-1);
+  font-family: var(--font-mono);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-2);
+}
+
+.dot-live {
+  box-shadow: 0 0 8px var(--accent-2);
+  animation: pulse 2s infinite;
+}
+
+.device-badge {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--hairline);
+  font-size: 11px;
+  color: var(--text-1);
+  font-family: var(--font-mono);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Overview: gauges + mode grid                                            */
+/* ---------------------------------------------------------------------- */
+
+.gauge-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.gauge-row-3 {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.uptime-value {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  color: var(--accent-2);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Telemetry: disk / process detail lists                                  */
+/* ---------------------------------------------------------------------- */
+
+.detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.detail-row {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.detail-row-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.detail-row-name {
+  color: var(--text-0);
+}
+
+.detail-row-value {
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.detail-bar {
+  margin-top: 8px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.detail-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.gauge-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.gauge-card canvas {
+  width: 100%;
+  height: 90px;
+}
+
+.gauge-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-mono);
+}
+
+.gauge-label span {
+  color: var(--text-1);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.gauge-label b {
+  font-size: 22px;
+  color: var(--accent-2);
+}
+
+.gauge-sub {
+  font-size: 11px;
+  color: var(--text-1);
+  font-family: var(--font-mono);
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.mode-btn {
+  background: rgba(255, 255, 255, 0.03);
+  border: var(--panel-border);
+  border-radius: var(--radius-md);
+  clip-path: var(--shape-clip);
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--text-0);
+  transition: all 0.18s ease;
+  font-family: var(--font-ui);
+  position: relative;
+  overflow: hidden;
+}
+
+.mode-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -100%;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+  transition: left 0.6s ease;
+}
+
+.mode-btn:hover::before {
+  left: 100%;
+}
+
+.mode-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+}
+
+.mode-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 20px var(--accent-glow), inset 0 0 15px var(--accent-soft);
+}
+
+.mode-btn-laptop {
+  display: none;
+}
+
+body.is-laptop .mode-btn-laptop {
+  display: flex;
+}
+
+.mode-icon {
+  font-size: 22px;
+}
+
+.mode-title {
+  font-weight: 600;
+}
+
+.mode-desc {
+  font-size: 12px;
+  color: var(--text-1);
+}
+
+.autopilot-card,
+.row-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.autopilot-card {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+/* Switch ------------------------------------------------------------------ */
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 26px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch-track {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  transition: background 0.2s ease;
+  border: 1px solid var(--hairline);
+}
+
+.switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+  display: block;
+}
+
+.switch input:checked + .switch-track {
+  background: var(--accent);
+}
+
+.switch input:checked + .switch-track .switch-thumb {
+  transform: translateX(20px);
+}
+
+.switch input:disabled + .switch-track {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Activity log -------------------------------------------------------------- */
+
+.activity-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.activity-log li {
+  font-size: 13px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.activity-log time {
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Services                                                                 */
+/* ---------------------------------------------------------------------- */
+
+.service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.service-row h3 {
+  font-size: 14px;
+  margin: 0;
+}
+
+.service-row .muted {
+  margin-top: 2px;
+  max-width: 480px;
+}
+
+.service-id-tag {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-1);
+  opacity: 0.7;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Games                                                                    */
+/* ---------------------------------------------------------------------- */
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  clip-path: var(--shape-clip-sm);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--hairline);
+  font-size: 12px;
+  color: var(--text-0);
+}
+
+.chip-live {
+  border-color: var(--accent);
+  color: var(--accent-2);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.installed-games-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  overflow-y: auto;
+}
+
+/* Oyunlar sekmesi: kart, başlığın altında kalan tüm boşluğu kaplasın. */
+.tab-panel[data-panel="games"] {
+  height: 100%;
+}
+
+.tab-panel[data-panel="games"] > .games-list-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tab-panel[data-panel="games"] .installed-games-list {
+  flex: 1;
+  min-height: 0;
+}
+
+.installed-game-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.15s ease;
+}
+
+.installed-game-row:hover {
+  border-color: var(--accent);
+}
+
+.installed-game-info {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: 1;
+}
+
+.installed-game-name {
+  color: var(--text-0);
+  font-size: 13px;
+}
+
+.installed-game-platform {
+  font-size: 11px;
+  color: var(--text-1);
+  font-family: var(--font-mono);
+}
+
+.installed-game-mode {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.installed-game-remove {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--text-1);
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.15s ease;
+}
+
+.installed-game-remove:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.panel-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.autopilot-scheme-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.autopilot-scheme-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-1);
+}
+
+.autopilot-scheme-field select {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+  min-width: 180px;
+}
+
+/* Klasörden birden fazla .exe bulunduğunda gösterilen seçim penceresi */
+.exe-picker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.exe-picker-panel {
+  width: 90%;
+  max-width: 420px;
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.exe-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.exe-picker-option {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-0);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  transition: border-color 0.15s ease;
+}
+
+.exe-picker-option:hover {
+  border-color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Settings: Tasarım Dili seçici                                           */
+/* ---------------------------------------------------------------------- */
+
+.design-lang-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.design-lang-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  clip-path: var(--shape-clip);
+  border: var(--panel-border);
+  background: var(--panel-bg);
+  color: var(--text-1);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.design-lang-option:hover {
+  transform: translateY(-2px);
+  color: var(--text-0);
+}
+
+.design-lang-option.active {
+  color: var(--text-0);
+  box-shadow: 0 0 20px var(--accent-glow), inset 0 0 16px var(--accent-soft);
+}
+
+.lang-preview {
+  display: block;
+  width: 100%;
+  height: 48px;
+  border-radius: 8px;
+}
+
+.lang-preview-liquid {
+  background: linear-gradient(135deg, #0d1330 0%, #00d2ff 60%, #eaf6ff 100%);
+}
+
+.lang-preview-cyberpunk {
+  background: repeating-linear-gradient(
+    135deg,
+    #050505 0px,
+    #050505 8px,
+    #f4ff2b 8px,
+    #f4ff2b 10px,
+    #050505 10px,
+    #050505 18px,
+    #00fff2 18px,
+    #00fff2 20px
+  );
+}
+
+.lang-preview-pipboy {
+  background: repeating-linear-gradient(to bottom, #071807 0px, #071807 3px, #4dff6a 3px, #4dff6a 4px);
+}
+
+.lang-preview-volt-cyber {
+  background: linear-gradient(135deg, #060913 0%, #fbbf24 50%, #38bdf8 100%);
+}
+
+.lang-title {
+  font-weight: 700;
+  color: var(--text-0);
+}
+
+.lang-desc {
+  font-size: 12px;
+  color: var(--text-1);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Buttons                                                                  */
+/* ---------------------------------------------------------------------- */
+
+.btn {
+  border: none;
+  border-radius: var(--radius-sm);
+  clip-path: var(--shape-clip-sm);
+  padding: 10px 18px;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 600;
+  color: #04101a;
+  background: var(--accent-2);
+  transition: all 0.15s ease;
+  font-family: var(--font-ui);
+}
+
+.btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #05060d;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -100%;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transition: left 0.6s ease;
+}
+
+.btn-primary:hover::before {
+  left: 100%;
+}
+
+.btn-lg {
+  padding: 14px 28px;
+  font-size: 15px;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--hairline);
+  color: var(--text-0);
+}
+
+/* GameVolt Cyber-Glass Fiziksel Buton */
+.btn-pushable {
+  all: unset;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  border-radius: 100em;
+  background-color: rgba(0, 0, 0, 0.4);
+  width: fit-content;
+  margin: 20px auto 0 auto;
+  display: block;
+}
+
+.btn-pushable::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: calc(100% + 0.3em);
+  height: calc(100% + 0.3em);
+  top: -0.15em;
+  left: -0.15em;
+  border-radius: inherit;
+  background: linear-gradient(-135deg, var(--accent-glow), transparent 40%);
+  filter: blur(4px);
+  opacity: 0.6;
+}
+
+.btn-pushable .button-outer {
+  position: relative;
+  z-index: 1;
+  border-radius: inherit;
+  transition: box-shadow 300ms ease;
+  will-change: box-shadow;
+  box-shadow: 0 0.15em 0.3em -0.05em rgba(0, 0, 0, 0.8), 0 0.05em 0.1em rgba(0, 0, 0, 0.4);
+}
+
+.btn-pushable:hover .button-outer {
+  box-shadow: 0 0 0 0 transparent;
+}
+
+.btn-pushable .button-inner {
+  position: relative;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 0.85em 1.8em;
+  /* Aktif tasarım dilinin accent renkleriyle gradyan (temaya göre değişir) */
+  background-image: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 100%);
+  transition: box-shadow 250ms ease, clip-path 250ms ease, transform 250ms ease;
+  will-change: box-shadow, clip-path, transform;
+  overflow: clip;
+  clip-path: inset(0 0 0 0 round 100em);
+  box-shadow:
+    -0.05em -0.05em 0.05em 0 inset rgba(0, 0, 0, 0.3),
+    0 0 0.05em 0.2em inset rgba(255, 255, 255, 0.35),
+    0.025em 0.05em 0.1em 0 inset rgba(255, 255, 255, 0.9),
+    -0.075em -0.25em 0.25em 0.1em inset rgba(0, 0, 0, 0.35);
+}
+
+.btn-pushable:hover .button-inner {
+  clip-path: inset(1px 1px 1px 1px round 100em);
+  box-shadow:
+    0.1em 0.15em 0.05em 0 inset rgba(0, 0, 0, 0.6),
+    0.25em 0.25em 0.2em 0 inset rgba(0, 0, 0, 0.4),
+    0 0 0.05em 0.5em inset rgba(255, 255, 255, 0.2);
+}
+
+.btn-pushable .button-inner span {
+  position: relative;
+  z-index: 4;
+  font-family: var(--font-ui, sans-serif);
+  font-weight: 700;
+  font-size: 15px;
+  color: #04101a;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: transform 250ms ease;
+  display: block;
+  text-align: center;
+  user-select: none;
+}
+
+.btn-pushable:hover .button-inner span,
+.btn-pushable:active .button-inner {
+  transform: scale(0.975);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Onboarding                                                               */
+/* ---------------------------------------------------------------------- */
+
+.onboarding-welcome-card {
+  align-items: center;
+  width: fit-content;
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.onboarding-card {
+  align-items: center;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Karşılama kartı, alttaki seçim kartının gölgesinde kalan küçük, zarif
+   bir etiket gibi dursun diye yarı boyuta indirildi. */
+.onboarding-welcome-card {
+  padding: 8px 20px;
+}
+
+.onboarding-welcome-card h1 {
+  font-size: 16px;
+}
+
+/* Maskot ("Volty"): karşılama başlığının üstünde nazikçe süzülür, arkasında
+   aktif temanın ikincil rengiyle (--accent-2) elektrik parlaması vardır.
+   JS tarafında `#mascot-avatar`'ın `src`'i state'e göre değiştirilir
+   (bkz. main.ts `setMascotState`). */
+.mascot-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: -10px;
+}
+
+.mascot-avatar {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 12px var(--accent-2, #fbbf24));
+  animation: mascotFloat 3s ease-in-out infinite;
+}
+
+@keyframes mascotFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(4deg);
+  }
+}
+
+
+.onboarding-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  margin: 16px 0 20px;
+  list-style: none;
+}
+
+.onboarding-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text-0);
+}
+
+.device-options {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 10px 0 20px;
+}
+
+/* Tek bir "slide" seçici: iki ayrı buton yerine, arkada kayan bir gösterge
+   (thumb) ile hangi dilin seçili olduğunu gösteren birleşik bir kapsül. */
+.language-options {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  margin: 10px auto 20px;
+  padding: 4px;
+  border-radius: 999px;
+  border: var(--panel-border);
+  background: rgba(255, 255, 255, 0.03);
+  flex-shrink: 0;
+}
+
+.row-setting .language-options {
+  margin: 0;
+}
+
+.lang-slider-thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 14px var(--accent-glow);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.language-options[data-active="en"] .lang-slider-thumb {
+  transform: translateX(100%);
+}
+
+.lang-option {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text-1);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.lang-option.active {
+  color: var(--text-0);
+}
+
+.device-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  clip-path: var(--shape-clip);
+  border: var(--panel-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-0);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  transition: all 0.15s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.device-option::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -100%;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.103), transparent);
+  transition: left 0.6s ease;
+}
+
+.device-option:hover::after {
+  left: 100%;
+}
+
+/* Liquid Glass'ta ::before, glass-card'daki gibi kristal doku katmanına
+   ayrılıyor (hover ışık geçişi ::after'a taşındı); böylece bu seçim
+   kutuları da diğer cam yüzeylerle tutarlı görünür. */
+body[data-theme="liquid"] .device-option::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.05);
+  filter: url(#advanced-texture);
+}
+
+.device-option:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+@keyframes device-active-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px var(--accent), 0 0 20px var(--accent-glow), inset 0 0 15px var(--accent-soft);
+  }
+  50% {
+    box-shadow: 0 0 0 1px var(--accent), 0 0 34px var(--accent-glow), inset 0 0 20px var(--accent-soft);
+  }
+}
+
+.device-option.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  animation: device-active-pulse 3.2s ease-in-out infinite;
+}
+
+.device-icon {
+  font-size: 20px;
+}
+
+.device-title {
+  font-weight: 600;
+}
+
+.device-sub {
+  font-size: 12px;
+  color: var(--text-1);
+}
+
+.step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  border: 1px solid var(--accent);
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Help                                                                     */
+/* ---------------------------------------------------------------------- */
+
+details {
+  margin-bottom: 10px;
+}
+
+details summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 6px 0;
+  color: var(--text-0);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Toasts                                                                   */
+/* ---------------------------------------------------------------------- */
+
+.toast-stack {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1200;
+}
+
+.toast {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-bg);
+  border: 1px solid var(--hairline);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  color: var(--text-0);
+  font-size: 13px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  animation: toast-in 0.2s ease;
+  max-width: 280px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast-error {
+  border-color: var(--danger);
+}
+
+.toast-success {
+  border-color: var(--success);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Sistem Sağlığı */
+.nav-item.has-alert { position: relative; }
+.nav-item.has-alert::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff4d4f;
+  box-shadow: 0 0 6px #ff4d4f;
+}
+.health-entry {
+  margin: 4px 0;
+  font-size: 0.85rem;
+  word-break: break-word;
+}

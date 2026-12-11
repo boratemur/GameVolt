@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<title>Nav Collapse Demo</title>
+<style>
+  :root {
+    --bg: #0f1420;
+    --card: #171d2c;
+    --accent: #4da3ff;
+    --text: #e8ecf4;
+    --muted: #8b93a7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+  }
+
+  /* ---- Sol menü ---- */
+  .sidebar {
+    width: 220px;
+    background: var(--card);
+    padding: 16px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.06); }
+  .nav-item.active { background: rgba(77,163,255,0.15); color: var(--accent); }
+  .nav-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2; /* yazı ikonun altından/arkasından kayacağı için ikon üstte kalmalı */
+  }
+
+  /* Yazı: normal (collapsed olmayan) durumda satır içinde akar */
+  .nav-label {
+    white-space: nowrap;
+    opacity: 1;
+    transition: transform 0.25s ease, opacity 0.2s ease;
+  }
+
+  /* "Başlayalım" tıklandıktan sonra bu class eklenir:
+     yazı artık akışdan çıkar, ikonun tam üzerine/arkasına konumlanır. */
+  .nav-item.collapsed .nav-label {
+    position: absolute;
+    left: 47px;       /* diğer sekmelerdeki yazıyla aynı hizada başlasın (icon + gap + padding) */
+    top: 50%;
+    z-index: 1;
+    transform: translateY(-50%);
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: max-width 0.25s ease, opacity 0.2s ease;
+  }
+  /* Collapsed durumdayken üzerine gelince yazı ikonun arkasından kayarak dışarı çıksın.
+     Arka plan vermiyoruz: satırın kendi hover/active rengi zaten görünüyor,
+     ayrı bir kutu yaratmamak için yazı doğrudan onun üzerinde duruyor. */
+  .nav-item.collapsed:hover .nav-label {
+    max-width: 160px;
+    opacity: 1;
+  }
+
+  /* ---- İçerik ---- */
+  .content { flex: 1; padding: 40px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .glass-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 420px;
+  }
+  .btn-start {
+    margin-top: 16px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #0f1420;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 24px; }
+</style>
+</head>
+<body>
+
+  <nav class="sidebar">
+    <button class="nav-item active" data-tab="onboarding">
+      <span class="nav-icon">🧭</span>
+      <span class="nav-label">Başlangıç</span>
+    </button>
+    <button class="nav-item" data-tab="overview">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Kontrol Paneli</span>
+    </button>
+    <button class="nav-item" data-tab="telemetry">
+      <span class="nav-icon">📡</span>
+      <span class="nav-label">Telemetri</span>
+    </button>
+  </nav>
+
+  <div class="content">
+    <section class="panel active" data-panel="onboarding">
+      <div class="glass-card">
+        <h2>GameVolt'a Hoş Geldin</h2>
+        <p>"Başlayalım" tıklandığında sol menüdeki "Başlangıç" yazısı gizlenip
+        sadece 🧭 ikonu kalacak. Üzerine gelince yazı tekrar görünecek.</p>
+        <button id="btn-start" class="btn-start">Başlayalım</button>
+      </div>
+      <p class="hint">Not: Bu davranış sadece "Başlangıç" nav-item'ına uygulanıyor, diğer sekmeler etkilenmiyor.</p>
+    </section>
+
+    <section class="panel" data-panel="overview">
+      <div class="glass-card"><h2>Kontrol Paneli</h2><p>Örnek içerik.</p></div>
+    </section>
+
+    <section class="panel" data-panel="telemetry">
+      <div class="glass-card"><h2>Telemetri</h2><p>Örnek içerik.</p></div>
+    </section>
+  </div>
+
+<script>
+  const navItems = document.querySelectorAll(".nav-item");
+  const panels = document.querySelectorAll(".panel");
+
+  navItems.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      navItems.forEach((b) => b.classList.remove("active"));
+      panels.forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelector(`.panel[data-panel="${btn.dataset.tab}"]`).classList.add("active");
+    });
+  });
+
+  document.getElementById("btn-start").addEventListener("click", () => {
+    const onboardingNav = document.querySelector('.nav-item[data-tab="onboarding"]');
+    onboardingNav.classList.add("collapsed");
+  });
+</script>
+
+</body>
+</html>

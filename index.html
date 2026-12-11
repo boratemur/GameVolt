@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GameVolt</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body data-theme="cyberpunk">
+    <!-- SVG Işık Filtresi (feSpecularLighting): yalnızca .glass-card::before
+         katmanında kullanılıyor. display:none yerine sıfır boyutlu mutlak
+         konumlama ile gizleniyor, çünkü Chromium/WebView2 display:none
+         içindeki <filter> tanımlarını bazen hiç uygulamıyor. -->
+    <svg style="position: absolute; width: 0; height: 0; overflow: hidden" aria-hidden="true">
+      <filter id="advanced-texture">
+        <feTurbulence result="noise" numOctaves="3" baseFrequency="0.7" type="fractalNoise" />
+        <feSpecularLighting
+          result="specular"
+          lightingColor="#fff"
+          specularExponent="20"
+          specularConstant="0.8"
+          surfaceScale="2"
+          in="noise"
+        >
+          <fePointLight x="50" y="50" z="100" />
+        </feSpecularLighting>
+        <feComposite result="litNoise" operator="in" in2="SourceGraphic" in="specular" />
+        <feBlend mode="overlay" in2="litNoise" in="SourceGraphic" />
+      </filter>
+    </svg>
+
+    <div class="crt-overlay" aria-hidden="true"></div>
+
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="titlebar-brand" data-tauri-drag-region>
+        <div class="brand-container">
+          <img src="/src/assets/logo.svg" alt="GameVolt Logo" class="brand-logo" />
+          <span class="brand-name">GameVolt</span>
+        </div>
+      </div>
+      <div class="titlebar-controls">
+        <button id="btn-min" class="win-btn" data-i18n-title="winMinimize">
+          <svg viewBox="0 0 10 10"><rect x="0" y="4.5" width="10" height="1"></rect></svg>
+        </button>
+        <button id="btn-max" class="win-btn" data-i18n-title="winMaximize">
+          <svg viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor"></rect></svg>
+        </button>
+        <button id="btn-close" class="win-btn win-btn-close" data-i18n-title="winTray">
+          <svg viewBox="0 0 10 10">
+            <line x1="0" y1="0" x2="10" y2="10" stroke="currentColor"></line>
+            <line x1="10" y1="0" x2="0" y2="10" stroke="currentColor"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <nav class="sidebar">
+        <ul class="nav-list">
+          <li><button class="nav-item" data-tab="onboarding"><span class="nav-icon">🧭</span><span class="nav-label" data-i18n="navOnboarding">Başlangıç</span></button></li>
+          <li><button class="nav-item" data-tab="overview"><span class="nav-icon">📊</span><span data-i18n="navOverview">Genel Bakış</span></button></li>
+          <li><button class="nav-item" data-tab="telemetry"><span class="nav-icon">📡</span><span data-i18n="navTelemetry">Telemetri</span></button></li>
+          <li><button class="nav-item" data-tab="services"><span class="nav-icon">🛠️</span><span data-i18n="navServices">Servisler</span></button></li>
+          <li><button class="nav-item" data-tab="health"><span class="nav-icon">🩺</span><span data-i18n="navHealth">Sistem Sağlığı</span></button></li>
+          <li><button class="nav-item" data-tab="games"><span class="nav-icon">🎮</span><span data-i18n="navGames">Oyunlar</span></button></li>
+          <li><button class="nav-item" data-tab="theme"><span class="nav-icon">🎨</span><span data-i18n="navTheme">Tema</span></button></li>
+          <li><button class="nav-item" data-tab="settings"><span class="nav-icon">⚙️</span><span data-i18n="navSettings">Ayarlar</span></button></li>
+          <li><button class="nav-item" data-tab="help"><span class="nav-icon">❓</span><span data-i18n="navHelp">Yardım</span></button></li>
+        </ul>
+
+        <div class="sidebar-footer">
+          <div class="mini-stat"><span>CPU</span><b id="mini-cpu">0%</b></div>
+          <div class="mini-stat"><span>RAM</span><b id="mini-ram">0%</b></div>
+        </div>
+      </nav>
+
+      <main class="content">
+        <section class="tab-panel" data-panel="onboarding">
+          <div class="glass-card onboarding-welcome-card">
+            <div class="mascot-container">
+              <img class="mascot-avatar" src="/src/assets/logo.svg" alt="GameVolt Logo" />
+            </div>
+            <h1 data-i18n="onboardingTitle">GameVolt'a Hoş Geldin</h1>
+          </div>
+
+          <div class="glass-card onboarding-card">
+            <h3 data-i18n="deviceTypeTitle">Cihaz Türü Seçin:</h3>
+            <div class="device-options" id="device-options-onboarding">
+              <button class="device-option" data-device="desktop">
+                <span class="device-icon">🖥️</span>
+                <span class="device-title" data-i18n="deviceDesktopTitle">Masaüstü PC</span>
+              </button>
+              <button class="device-option" data-device="laptop">
+                <span class="device-icon">💻</span>
+                <span class="device-title" data-i18n="deviceLaptopTitle">Laptop</span>
+              </button>
+            </div>
+
+            <h3 data-i18n="languageTitle">Dil Seçin:</h3>
+            <div class="language-options" id="language-options-onboarding">
+              <span class="lang-slider-thumb" aria-hidden="true"></span>
+              <button class="lang-option" data-lang="tr">
+                <span class="lang-option-title">TR</span>
+              </button>
+              <button class="lang-option" data-lang="en">
+                <span class="lang-option-title">EN</span>
+              </button>
+            </div>
+
+            <button id="btn-start" class="btn-pushable">
+              <div class="button-outer">
+                <div class="button-inner">
+                  <span data-i18n="btnStart">Başlayalım</span>
+                </div>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <section class="tab-panel" data-panel="overview">
+          <header class="panel-header">
+            <h2 data-i18n="navOverview">Genel Bakış</h2>
+            <div class="active-scheme">
+              <span class="dot dot-live"></span>
+              <span id="active-scheme-label" data-i18n="activeSchemeLoading">Aktif plan sorgulanıyor…</span>
+              <span class="device-badge" id="device-badge">🖥️ Masaüstü PC</span>
+            </div>
+          </header>
+
+          <div class="glass-card">
+            <h3 data-i18n="perfModeTitle">Performans Modu</h3>
+            <div class="mode-grid">
+              <button class="mode-btn" data-mode="smart_dynamic" data-ac="99" data-dc="90">
+                <span class="mode-icon">🧠</span>
+                <span class="mode-title">Smart Dynamic</span>
+                <span class="mode-desc" data-i18n="modeDescSmartDynamic">%99 Maks. CPU, dengeli kullanım</span>
+              </button>
+              <button class="mode-btn" data-mode="stable_high" data-ac="100" data-dc="100">
+                <span class="mode-icon">🚀</span>
+                <span class="mode-title">Stable High</span>
+                <span class="mode-desc" data-i18n="modeDescStableHigh">Sabit yüksek performans</span>
+              </button>
+              <button class="mode-btn" data-mode="thermal_saver" data-ac="80" data-dc="60">
+                <span class="mode-icon">❄️</span>
+                <span class="mode-title">Thermal Saver</span>
+                <span class="mode-desc" data-i18n="modeDescThermalSaver">Düşük ısı, uzun ömür</span>
+              </button>
+              <button class="mode-btn mode-btn-laptop" data-mode="battery_saver" data-ac="70" data-dc="50">
+                <span class="mode-icon">🔋</span>
+                <span class="mode-title">Battery Saver</span>
+                <span class="mode-desc" data-i18n="modeDescBatterySaver">Pil ömrünü önceliklendirir</span>
+              </button>
+              <button class="mode-btn" data-mode="esports_mode" data-ac="100" data-dc="100">
+                <span class="mode-icon">🏆</span>
+                <span class="mode-title">Esports Mode</span>
+                <span class="mode-desc" data-i18n="modeDescEsports">Ultimate Performance</span>
+              </button>
+            </div>
+
+            <div class="autopilot-card">
+              <div>
+                <h3 data-i18n="autopilotTitle">Autopilot</h3>
+                <p class="muted" data-i18n="autopilotDesc">Tanınan bir oyun açıldığında otomatik olarak Esports Mode uygula.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="autopilot-toggle" />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="gauge-row">
+            <div class="glass-card gauge-card">
+              <canvas id="cpu-chart" width="280" height="90"></canvas>
+              <div class="gauge-label"><span>CPU</span><b id="cpu-value">0%</b></div>
+            </div>
+            <div class="glass-card gauge-card">
+              <canvas id="ram-chart" width="280" height="90"></canvas>
+              <div class="gauge-label"><span>RAM</span><b id="ram-value">0%</b></div>
+              <div class="gauge-sub" id="ram-detail">0 / 0 MB</div>
+            </div>
+          </div>
+
+          <div class="glass-card row-setting">
+            <div>
+              <h3 data-i18n="ramCacheTitle">RAM Önbelleğini Temizle</h3>
+              <p class="muted" data-i18n="ramCacheDesc">
+                Windows'un bellekte bekleme (standby) listesinde tuttuğu kullanılmayan sayfaları boşaltır.
+              </p>
+            </div>
+            <button id="btn-clear-ram" class="btn btn-ghost" data-i18n="btnClearRam">Temizle</button>
+          </div>
+
+          <div class="glass-card">
+            <h3 data-i18n="activityLogTitle">Etkinlik Günlüğü</h3>
+            <ul id="activity-log" class="activity-log">
+              <li class="muted" data-i18n="noActivity">Henüz etkinlik yok.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="tab-panel" data-panel="telemetry">
+          <header class="panel-header"><h2 data-i18n="navTelemetry">Telemetri</h2></header>
+          <p class="muted" data-i18n="telemetryDesc">
+            Sistemin CPU, RAM, disk ve ağ kullanımını canlı olarak izler.
+          </p>
+
+          <div class="gauge-row gauge-row-3">
+            <div class="glass-card gauge-card">
+              <canvas id="telemetry-cpu-chart" width="280" height="90"></canvas>
+              <div class="gauge-label"><span>CPU</span><b id="telemetry-cpu-value">0%</b></div>
+            </div>
+            <div class="glass-card gauge-card">
+              <canvas id="telemetry-ram-chart" width="280" height="90"></canvas>
+              <div class="gauge-label"><span>RAM</span><b id="telemetry-ram-value">0%</b></div>
+            </div>
+            <div class="glass-card gauge-card">
+              <canvas id="disk-chart" width="280" height="90"></canvas>
+              <div class="gauge-label"><span data-i18n="diskLabel">Disk</span><b id="disk-value">0%</b></div>
+              <div class="gauge-sub" id="disk-detail">0 / 0 GB</div>
+            </div>
+          </div>
+
+          <div class="gauge-row">
+            <div class="glass-card gauge-card">
+              <canvas id="net-down-chart" width="280" height="90"></canvas>
+              <div class="gauge-label"><span data-i18n="netDownLabel">İndirme</span><b id="net-down-value">0 B/s</b></div>
+            </div>
+            <div class="glass-card gauge-card">
+              <canvas id="net-up-chart" width="280" height="90"></canvas>
+              <div class="gauge-label"><span data-i18n="netUpLabel">Yükleme</span><b id="net-up-value">0 B/s</b></div>
+            </div>
+          </div>
+
+          <div class="glass-card row-setting">
+            <div>
+              <h3 data-i18n="uptimeLabel">Çalışma Süresi</h3>
+              <p class="muted" data-i18n="uptimeDesc">Sistemin en son ne zamandır kesintisiz açık olduğu.</p>
+            </div>
+            <b id="uptime-value" class="uptime-value">-</b>
+          </div>
+
+          <div class="glass-card">
+            <h3 data-i18n="diskDetailsTitle">Disk Detayları</h3>
+            <div id="disk-list" class="detail-list"></div>
+          </div>
+
+          <div class="glass-card">
+            <h3 data-i18n="topProcessesTitle">En Çok Kaynak Tüketen Süreçler</h3>
+            <div id="process-list" class="detail-list"></div>
+          </div>
+        </section>
+
+        <section class="tab-panel" data-panel="services">
+          <header class="panel-header"><h2 data-i18n="navServices">Servisler</h2></header>
+          <p class="muted" data-i18n="servicesDesc">
+            Bu değişiklikler Windows arka plan servislerini etkiler ve Yönetici izni gerektirebilir.
+          </p>
+          <div id="service-list" class="service-list"></div>
+        </section>
+
+        <section class="tab-panel" data-panel="health">
+          <header class="panel-header">
+            <h2 data-i18n="navHealth">Sistem Sağlığı</h2>
+            <button id="btn-health-refresh" class="btn btn-ghost" data-i18n="healthRefresh">Yenile</button>
+          </header>
+          <div class="glass-card">
+            <h3 data-i18n="healthWheaTitle">WHEA Donanım Hataları</h3>
+            <p id="whea-summary" class="muted"></p>
+            <div id="whea-list" class="detail-list"></div>
+          </div>
+          <h3 data-i18n="healthTasksTitle">Sık Tetiklenen Görevler</h3>
+          <p class="muted" data-i18n="healthTasksDesc">Saatlik veya daha sık çalışan zamanlanmış görevler.</p>
+          <div id="task-list" class="service-list"></div>
+        </section>
+
+        <section class="tab-panel" data-panel="games">
+          <header class="panel-header">
+            <h2 data-i18n="navGames">Oyunlar</h2>
+            <div class="panel-header-actions">
+              <button id="btn-add-folder" class="btn btn-ghost" data-i18n="btnAddFolder">Klasör Ekle</button>
+              <button id="btn-scan-installed" class="btn btn-ghost" data-i18n="btnScanInstalled">Oyunları Tara</button>
+            </div>
+          </header>
+
+          <div class="glass-card">
+            <h3 data-i18n="autopilotSchemesTitle">Autopilot Şemaları</h3>
+            <p class="muted" data-i18n="autopilotSchemesDesc">
+              Bir oyun tespit edildiğinde ve hiçbir takip edilen oyun çalışmadığında (boşta) hangi performans moduna geçileceğini seç.
+            </p>
+            <div class="autopilot-scheme-row">
+              <label class="autopilot-scheme-field">
+                <span data-i18n="autopilotGameModeLabel">Oyun Tespit Edildiğinde</span>
+                <select id="autopilot-game-mode"></select>
+              </label>
+              <label class="autopilot-scheme-field">
+                <span data-i18n="autopilotIdleModeLabel">Boşta İken</span>
+                <select id="autopilot-idle-mode"></select>
+              </label>
+            </div>
+          </div>
+
+          <div class="glass-card games-list-card">
+            <p class="muted" data-i18n="installedGamesDesc">
+              Steam, Epic Games, Xbox ve Riot Games kütüphanelerini tara — bulunan her oyun otomatik olarak takip listesine eklenir. "Otomatik" yukarıdaki genel şemayı kullanır, istersen oyuna özel bir mod da seçebilirsin.
+            </p>
+            <div id="installed-games-list" class="installed-games-list"></div>
+          </div>
+        </section>
+
+        <section class="tab-panel" data-panel="theme">
+          <header class="panel-header"><h2 data-i18n="navTheme">Tema</h2></header>
+
+          <div class="glass-card">
+            <h3 data-i18n="designLangTitle">Tasarım Dili</h3>
+            <p class="muted" data-i18n="designLangDesc">Arayüzün tüm görsel kimliğini (renk, şekil, blur, yazı tipi) kökten değiştirir.</p>
+            <div class="design-lang-grid" id="design-lang-grid">
+              <button class="design-lang-option" data-theme="liquid">
+                <span class="lang-preview lang-preview-liquid"></span>
+                <span class="lang-title">Liquid Glass</span>
+                <span class="lang-desc" data-i18n="langDescLiquid">Yumuşak hatlar, safir cam yansımaları</span>
+              </button>
+              <button class="design-lang-option" data-theme="cyberpunk">
+                <span class="lang-preview lang-preview-cyberpunk"></span>
+                <span class="lang-title">Cyberpunk</span>
+                <span class="lang-desc" data-i18n="langDescCyberpunk">Keskin köşeler, neon sarı/cyan, 8-bit</span>
+              </button>
+              <button class="design-lang-option" data-theme="pipboy">
+                <span class="lang-preview lang-preview-pipboy"></span>
+                <span class="lang-title">Retro Terminal</span>
+                <span class="lang-desc" data-i18n="langDescPipboy">Retro CRT tarama, monokrom terminal</span>
+              </button>
+              <button class="design-lang-option" data-theme="volt-cyber">
+                <span class="lang-preview lang-preview-volt-cyber"></span>
+                <span class="lang-title" data-i18n="designLangVoltCyberTitle">Volt-Cyber (Özel)</span>
+                <span class="lang-desc" data-i18n="langDescVoltCyber">Altın akım ve safir mavisi, GameVolt'un kendi imzası</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" data-panel="settings">
+          <header class="panel-header"><h2 data-i18n="navSettings">Ayarlar</h2></header>
+
+          <div class="glass-card row-setting">
+            <div>
+              <h3 data-i18n="languageTitle">Dil Seçin:</h3>
+              <p class="muted" data-i18n="languageDesc">Arayüz dilini değiştirir.</p>
+            </div>
+            <div class="language-options" id="language-options-settings">
+              <span class="lang-slider-thumb" aria-hidden="true"></span>
+              <button class="lang-option" data-lang="tr">
+                <span class="lang-option-title">TR</span>
+              </button>
+              <button class="lang-option" data-lang="en">
+                <span class="lang-option-title">EN</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card row-setting">
+            <div>
+              <h3 data-i18n="autostartTitle">Windows ile Başlat</h3>
+              <p class="muted" data-i18n="autostartDesc">
+                Bilgisayar açıldığında GameVolt otomatik olarak arka planda başlar.
+              </p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="autostart-toggle" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="glass-card row-setting">
+            <div>
+              <h3 data-i18n="closeToTrayTitle">Sistem Tepsisine Küçült</h3>
+              <p class="muted" data-i18n="closeToTrayDesc">
+                Açıkken pencereyi kapatmak uygulamayı kapatmaz, sistem tepsisine küçültür. Kapalıyken pencereyi
+                kapatmak uygulamadan tamamen çıkar.
+              </p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="close-to-tray-toggle" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="glass-card row-setting">
+            <div>
+              <h3 data-i18n="maintenanceTitle">Güç Şemalarını Onar</h3>
+              <p class="muted" data-i18n="maintenanceDesc">
+                GameVolt'un oluşturduğu tüm özel Windows güç şemalarını siler ve Dengeli plana geçer.
+              </p>
+            </div>
+            <button id="btn-cleanup-schemes" class="btn btn-ghost" data-i18n="btnCleanupSchemes">Güç Şemalarını Temizle</button>
+          </div>
+        </section>
+
+        <section class="tab-panel" data-panel="help">
+          <header class="panel-header"><h2 data-i18n="navHelp">Yardım</h2></header>
+
+          <div class="glass-card">
+            <h3 data-i18n="aboutTitle">GameVolt Hakkında</h3>
+            <p class="muted">
+              <span data-i18n="versionLabel">Sürüm</span> <span id="app-version">-</span>
+              · <span class="made-by" data-i18n="madeByLabel">⚡ Bora Temur tarafından enerjilendirildi</span>
+            </p>
+            <p data-i18n="aboutDesc">
+              GameVolt; Windows güç planlarını, canlı sistem kaynak takibini ve oyun otomasyonunu
+              tek bir panelde birleştiren bir performans asistanıdır.
+            </p>
+          </div>
+
+          <div class="glass-card row-setting">
+            <div>
+              <h3 data-i18n="diagnosticsTitle">Tanılama Günlüğü</h3>
+              <p class="muted" data-i18n="diagnosticsDesc">
+                Hataları ve performans "spike"larını kalıcı bir dosyaya kaydeder, uygulama yeniden başlasa
+                da kaybolmaz.
+              </p>
+            </div>
+            <button id="btn-open-log" class="btn btn-ghost" data-i18n="btnOpenLog">Günlük Dosyasını Aç</button>
+          </div>
+
+          <div class="glass-card">
+            <h3 data-i18n="faqTitle">Sık Sorulanlar</h3>
+            <details>
+              <summary data-i18n="faqQ1">Performans modları neden bazen uygulanmıyor?</summary>
+              <p class="muted" data-i18n="faqA1">
+                Bazı powercfg ve servis ayarları Yönetici izni gerektirir. GameVolt'u
+                yönetici olarak çalıştırmayı deneyin.
+              </p>
+            </details>
+            <details>
+              <summary data-i18n="faqQ2">Autopilot hangi oyunları tanır?</summary>
+              <p class="muted" data-i18n="faqA2">Oyunlar sekmesinde desteklenen oyunların tam listesini bulabilirsin.</p>
+            </details>
+            <details>
+              <summary data-i18n="faqQ3">Kapat düğmesi uygulamayı tamamen kapatıyor mu?</summary>
+              <p class="muted" data-i18n="faqA3">
+                Hayır, pencereyi sistem tepsisine küçültür. Tamamen çıkmak için tepsi
+                simgesine sağ tıklayıp Çıkış'ı seç.
+              </p>
+            </details>
+            <details>
+              <summary data-i18n="faqQ4">Telemetri sekmesinde neler görüyorum?</summary>
+              <p class="muted" data-i18n="faqA4">
+                CPU, RAM, disk ve ağ kullanımını canlı grafiklerle, ayrıca disk bazında doluluk
+                oranını ve en çok kaynak tüketen 5 süreci gösterir.
+              </p>
+            </details>
+            <details>
+              <summary data-i18n="faqQ5">Servisler sekmesindeki bir ayarı kapatmak bilgisayarıma zarar verir mi?</summary>
+              <p class="muted" data-i18n="faqA5">
+                Hayır, hiçbiri kalıcı değildir ve istediğin zaman tekrar açabilirsin. Her ayarın
+                altında ne işe yaradığını ve kapatmanın etkisini açıklayan bir not var.
+              </p>
+            </details>
+            <details>
+              <summary data-i18n="faqQ6">Performans modları arasındaki fark ne?</summary>
+              <p class="muted" data-i18n="faqA6">
+                Smart Dynamic dengeli günlük kullanım içindir, Stable High sabit yüksek performans
+                verir, Thermal Saver ısıyı düşük tutar, Battery Saver (laptoplarda) pil ömrünü
+                önceliklendirir, Esports Mode ise Windows'un Ultimate Performance şemasını
+                kullanarak maksimum performansı hedefler.
+              </p>
+            </details>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+  </body>
+</html>

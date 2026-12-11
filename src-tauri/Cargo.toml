@@ -1,0 +1,38 @@
+[package]
+name = "gamevolt"
+version = "0.1.12"
+description = "GameVolt - Windows oyun performans asistanı"
+authors = ["boratemur"]
+edition = "2021"
+license = "LicenseRef-Proprietary"
+publish = false
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "gamevolt_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["image-png", "tray-icon"] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = "0.39.6"
+ntapi = "0.4"
+chrono = "0.4"
+tokio = { version = "1", features = ["time"] }
+
+# Windows Akrilik / Cam efekti için:
+window-vibrancy = "0.5"
+winreg = "0.56.0"
+tauri-plugin-dialog = "2.7.2"
+
+[target.'cfg(windows)'.dependencies]
+winapi = { version = "0.3.9", features = ["processthreadsapi", "securitybaseapi", "winbase", "winnt", "handleapi", "errhandlingapi"] }

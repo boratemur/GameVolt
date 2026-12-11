@@ -1,0 +1,15 @@
+Copyright (c) 2026 boratemur. All rights reserved.
+
+GameVolt kaynak kodu inceleme amacıyla herkese açık olarak yayınlanmıştır,
+ancak bu bir açık kaynak lisansı DEĞİLDİR. Yazarın önceden yazılı izni olmadan
+bu yazılımı veya bir bölümünü kopyalayamaz, değiştiremez, dağıtamaz, satamaz
+veya türev çalışmalarda kullanamazsınız.
+
+The GameVolt source code is publicly viewable for reference only. This is NOT
+an open-source license. You may not copy, modify, distribute, sell, or create
+derivative works from this software or any part of it without the author's
+prior written permission.
+
+Üçüncü taraf bileşenler kendi lisansları altındadır (MIT, Apache-2.0, MPL-2.0
+vb.). / Third-party components are covered by their own licenses (MIT,
+Apache-2.0, MPL-2.0, etc.).
