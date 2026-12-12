@@ -1,6 +1,6 @@
 [package]
 name = "gamevolt"
-version = "0.1.13"
+version = "0.1.14"
 description = "GameVolt - Windows oyun performans asistanı"
 authors = ["boratemur"]
 edition = "2021"

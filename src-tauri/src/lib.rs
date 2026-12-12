@@ -778,7 +778,14 @@ fn spawn_autopilot_watcher(app_handle: AppHandle) {
             std::thread::sleep(Duration::from_secs(3));
             let iteration_start = Instant::now();
 
-            sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+            // Varsayılan `refresh_processes` exe yolunu yenilemez; watcher
+            // başladıktan sonra açılan oyunların `exe()` değeri None kalır ve
+            // asla tespit edilmez. Yol yalnızca henüz bilinmiyorsa okunur.
+            sys.refresh_processes_specifics(
+                sysinfo::ProcessesToUpdate::All,
+                true,
+                sysinfo::ProcessRefreshKind::nothing().with_exe(sysinfo::UpdateKind::OnlyIfNotSet),
+            );
             let refresh_elapsed_ms = iteration_start.elapsed().as_millis();
 
             let custom_games = app_handle
