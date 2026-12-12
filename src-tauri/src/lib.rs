@@ -773,6 +773,7 @@ fn spawn_autopilot_watcher(app_handle: AppHandle) {
         let mut sys = System::new_all();
         let mut active_custom_games: HashSet<String> = HashSet::new();
         let mut idle_mode_applied = false;
+        let mut diag_tick: u32 = 0;
 
         loop {
             std::thread::sleep(Duration::from_secs(3));
@@ -826,6 +827,7 @@ fn spawn_autopilot_watcher(app_handle: AppHandle) {
                 let was_active = active_custom_games.contains(&game.install_path);
 
                 if is_running && !was_active {
+                    log_line("INFO", &format!("Autopilot oyunu algıladı: {}", game.name));
                     active_custom_games.insert(game.install_path.clone());
 
                     let mode = if game.power_mode.is_empty() {
@@ -882,6 +884,27 @@ fn spawn_autopilot_watcher(app_handle: AppHandle) {
                         }
                     }
                 }
+            }
+
+            // Teşhis: yolu okunamayan süreçler oyun olabilir ama eşleşemez.
+            // Yaklaşık 5 dakikada bir sayıyı ve ilk birkaç adını günlüğe yaz.
+            diag_tick += 1;
+            if diag_tick % 100 == 1 {
+                let unresolved: Vec<String> = sys
+                    .processes()
+                    .values()
+                    .filter(|p| p.exe().is_none())
+                    .map(|p| p.name().to_string_lossy().to_string())
+                    .collect();
+                log_line(
+                    "INFO",
+                    &format!(
+                        "Autopilot: {} süreçten {} tanesinin exe yolu okunamadı: {}",
+                        sys.processes().len(),
+                        unresolved.len(),
+                        unresolved.iter().take(15).cloned().collect::<Vec<_>>().join(", ")
+                    ),
+                );
             }
 
             let total_elapsed_ms = iteration_start.elapsed().as_millis();
@@ -1122,9 +1145,40 @@ fn scan_riot_games() -> Vec<DiscoveredGame> {
     games
 }
 
+/// EA app / Origin oyunları kurulumda `HKLM\SOFTWARE\WOW6432Node\EA Games\<oyun>`
+/// altına "Install Dir" değerini yazar.
+#[cfg(target_os = "windows")]
+fn scan_ea_games() -> Vec<DiscoveredGame> {
+    let mut games = Vec::new();
+    let Ok(root) = RegKey::predef(HKEY_LOCAL_MACHINE).open_subkey("SOFTWARE\\WOW6432Node\\EA Games") else {
+        return games;
+    };
+    for sub in root.enum_keys().flatten() {
+        let Ok(key) = root.open_subkey(&sub) else { continue };
+        let Ok(dir) = key.get_value::<String, _>("Install Dir") else { continue };
+        let trimmed = dir.trim().trim_end_matches(['/', '\\']);
+        if trimmed.is_empty() || !Path::new(trimmed).exists() {
+            continue;
+        }
+        games.push(DiscoveredGame {
+            name: sub,
+            platform: "ea".to_string(),
+            install_path: trimmed.to_string(),
+            power_mode: String::new(),
+        });
+    }
+    games
+}
+
+#[cfg(not(target_os = "windows"))]
+fn scan_ea_games() -> Vec<DiscoveredGame> {
+    Vec::new()
+}
+
 #[tauri::command]
 fn scan_installed_games() -> Vec<DiscoveredGame> {
     let mut games = scan_steam_games();
+    games.extend(scan_ea_games());
     games.extend(scan_epic_games());
     games.extend(scan_xbox_games());
     games.extend(scan_riot_games());

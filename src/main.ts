@@ -161,9 +161,9 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     serviceDisabled: "{name} devre dışı bırakıldı.",
     scanComplete: "Tarama tamamlandı.",
     installedGamesDesc:
-      "Steam, Epic Games, Xbox ve Riot Games kütüphanelerini tara — bulunan her oyun otomatik olarak takip listesine eklenir. \"Otomatik\" yukarıdaki genel şemayı kullanır, istersen oyuna özel bir mod da seçebilirsin.",
+      "Steam, Epic Games, Xbox, EA ve Riot Games kütüphanelerini tara — bulunan her oyun otomatik olarak takip listesine eklenir. \"Otomatik\" yukarıdaki genel şemayı kullanır, istersen oyuna özel bir mod da seçebilirsin.",
     btnScanInstalled: "Oyunları Tara",
-    noInstalledGamesFound: "Steam, Epic Games, Xbox veya Riot Games kütüphanesi bulunamadı.",
+    noInstalledGamesFound: "Steam, Epic Games, Xbox, EA veya Riot Games kütüphanesi bulunamadı.",
     installedGamesScanError: "Tarama başarısız: {err}",
     modeAuto: "Otomatik",
     gameModeSaved: "{name} için mod kaydedildi.",
@@ -312,9 +312,9 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     serviceDisabled: "{name} disabled.",
     scanComplete: "Scan complete.",
     installedGamesDesc:
-      "Scan your Steam, Epic Games, Xbox, and Riot Games libraries — every game found is automatically added to the tracked list. \"Auto\" uses the global scheme above, but you can pick a mode for any game individually.",
+      "Scan your Steam, Epic Games, Xbox, EA, and Riot Games libraries — every game found is automatically added to the tracked list. \"Auto\" uses the global scheme above, but you can pick a mode for any game individually.",
     btnScanInstalled: "Scan Games",
-    noInstalledGamesFound: "No Steam, Epic Games, Xbox, or Riot Games library was found.",
+    noInstalledGamesFound: "No Steam, Epic Games, Xbox, EA, or Riot Games library was found.",
     installedGamesScanError: "Scan failed: {err}",
     modeAuto: "Auto",
     gameModeSaved: "Mode saved for {name}.",
@@ -1255,6 +1255,8 @@ function platformLabel(platform: string): string {
       return "Xbox";
     case "riot":
       return "Riot Games";
+    case "ea":
+      return "EA";
     case "custom":
       return t("platformCustom");
     default:
